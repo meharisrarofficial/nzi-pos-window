@@ -34,6 +34,27 @@ ipcMain.on('nzi:choose', (e) => {
   } catch (err) { e.returnValue = false; }
 });
 
+ipcMain.handle('nzi:print', () => new Promise((resolve) => {
+  if (!win) return resolve(false);
+  const c = readCfg();
+  const opts = { silent: true, printBackground: true };
+  if (c.printer) opts.deviceName = c.printer;
+  try { win.webContents.print(opts, (ok) => resolve(!!ok)); }
+  catch (e) { resolve(false); }
+}));
+ipcMain.handle('nzi:printers', async () => {
+  try {
+    const l = await win.webContents.getPrintersAsync();
+    return l.map(p => ({ name: p.name, isDefault: !!p.isDefault }));
+  } catch (e) { return []; }
+});
+ipcMain.on('nzi:getprinter', (e) => { e.returnValue = readCfg().printer || ''; });
+ipcMain.on('nzi:setprinter', (e, name) => {
+  const c = readCfg(); c.printer = name || ''; writeCfg(c);
+  e.returnValue = true;
+});
+
+function createWindow() {
 function createWindow() {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
