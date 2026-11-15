@@ -34,6 +34,10 @@ function closeFd() {
 }
 
 contextBridge.exposeInMainWorld('NZIStorage', {
+  silentPrint: () => ipcRenderer.invoke('nzi:print'),
+  getPrinters: () => ipcRenderer.invoke('nzi:printers'),
+  getPrinter: () => ipcRenderer.sendSync('nzi:getprinter'),
+  setPrinter: (n) => ipcRenderer.sendSync('nzi:setprinter', n),
   chooseRecoveryFolder: () => ipcRenderer.sendSync('nzi:choose') === true,
 
   beginRecoveryWrite: () => {
