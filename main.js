@@ -55,7 +55,6 @@ ipcMain.on('nzi:setprinter', (e, name) => {
 });
 
 function createWindow() {
-function createWindow() {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
     width: 1366, height: 800, show: false,
